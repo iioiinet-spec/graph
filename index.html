@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>그래프 & 트리 기본 개념</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --s1: #161b25;
+  --s2: #1d2333;
+  --s3: #242c3f;
+  --border: #2a334a;
+  --text: #c8d4f0;
+  --text2: #7888b0;
+  --text3: #3d4d70;
+  --cyan: #38d9f5;
+  --green: #3defa0;
+  --yellow: #f5d038;
+  --red: #f56060;
+  --purple: #a87df5;
+  --orange: #f5a038;
+  --pink: #f570c0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;min-height:100vh;}
+
+/* HERO */
+.hero{
+  background:linear-gradient(135deg,#0a0d14 0%,#111827 100%);
+  border-bottom:1px solid var(--border);
+  padding:48px 32px 38px; position:relative; overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(56,217,245,.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--cyan);border:1px solid rgba(56,217,245,.3);
+  padding:4px 14px;margin-bottom:16px;
+  animation:up .5s ease both;
+}
+.hero h1{
+  font-family:'Black Han Sans',sans-serif;
+  font-size:clamp(26px,5vw,48px);line-height:1.15;
+  animation:up .6s .08s ease both;
+}
+.hero h1 span{color:var(--cyan);}
+.hero p{margin-top:10px;color:var(--text2);font-size:14px;font-weight:300;animation:up .6s .16s ease both;}
+.hero-chips{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;animation:up .6s .22s ease both;}
+.hchip{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  font-size:11px;color:var(--text2);padding:5px 12px;
+  font-family:'JetBrains Mono',monospace;
+}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* STICKY NAV */
+.sticky{
+  position:sticky;top:0;z-index:200;
+  background:rgba(15,17,23,.94);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.pbar{height:2px;background:var(--border);}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .4s;width:0%;}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 14px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  padding:13px 18px;font-size:13px;color:var(--text2);
+  cursor:pointer;border:none;background:transparent;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:.2s;font-family:'Noto Sans KR',sans-serif;
+  white-space:nowrap;flex-shrink:0;
+}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab:hover{color:var(--text);}
+
+/* MAIN */
+main{max-width:900px;margin:0 auto;padding:36px 20px 100px;}
+.view{display:none;}
+.view.active{display:block;animation:up .35s ease both;}
+
+/* SECTION DIVIDER */
+.sdiv{display:flex;align-items:center;gap:14px;margin:32px 0 18px;}
+.sdiv .line{flex:1;height:1px;background:var(--border);}
+.sdiv span{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--text3);font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);padding:22px 26px;margin-bottom:14px;transition:.2s;}
+.card:hover{border-color:rgba(56,217,245,.2);}
+.card-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-label::before{content:'//';color:var(--cyan);}
+p{color:var(--text2);font-size:14px;line-height:1.85;margin-bottom:8px;}
+
+/* TERM GRID */
+.term-grid{display:grid;gap:10px;margin:14px 0;}
+.term-item{
+  display:flex;gap:0;background:var(--s2);border:1px solid var(--border);
+  overflow:hidden;transition:.2s;
+}
+.term-item:hover{border-color:var(--c,var(--cyan));}
+.term-key{
+  background:var(--s3);padding:12px 16px;
+  font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;
+  color:var(--c,var(--cyan));min-width:130px;flex-shrink:0;
+  display:flex;align-items:center;
+  border-right:1px solid var(--border);
+}
+.term-val{padding:12px 16px;font-size:13px;color:var(--text2);line-height:1.65;}
+
+/* KIND CARDS */
+.kind-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0;}
+.kind-card{
+  background:var(--s2);border:1px solid var(--border);
+  border-top:3px solid var(--c,var(--cyan));
+  padding:18px;transition:.2s;
+}
+.kind-card:hover{background:var(--s3);}
+.kc-title{font-size:14px;font-weight:700;color:var(--c,var(--cyan));margin-bottom:8px;}
+.kc-desc{font-size:13px;color:var(--text2);line-height:1.65;}
+
+/* SVG CANVAS */
+.svg-wrap{
+  background:var(--s2);border:1px solid var(--border);
+  padding:20px;margin:16px 0;display:flex;justify-content:center;
+  overflow-x:auto;
+}
+.svg-wrap svg{max-width:100%;}
+
+/* COMPARE TABLE */
+.cmp-table{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0;overflow:hidden;}
+.cmp-table th{
+  background:var(--s3);padding:12px 16px;text-align:left;
+  font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);
+  font-weight:700;border-bottom:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+}
+.cmp-table td{padding:13px 16px;background:var(--s2);font-size:14px;border-bottom:1px solid var(--border);}
+.cmp-table td:first-child{color:var(--yellow);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;}
+.cmp-table td.good{color:var(--green);}
+.cmp-table td.warn{color:var(--orange);}
+.cmp-table tr:last-child td{border:none;}
+
+/* KEY POINTS */
+.key-list{display:grid;gap:10px;margin:14px 0;}
+.key-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:13px 16px;background:var(--s2);border:1px solid var(--border);
+  font-size:14px;color:var(--text2);line-height:1.7;transition:.2s;
+}
+.key-item:hover{border-color:var(--yellow);background:var(--s3);}
+.ki-n{color:var(--yellow);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px;}
+
+/* HIGHLIGHT BOX */
+.hl-box{
+  background:rgba(56,217,245,.06);border:1px solid rgba(56,217,245,.2);
+  border-left:3px solid var(--cyan);
+  padding:16px 20px;margin:14px 0;font-size:14px;line-height:1.85;color:var(--text);
+}
+.hl-box strong{color:var(--cyan);}
+.hl-box.yellow{background:rgba(245,208,56,.05);border-color:rgba(245,208,56,.2);border-left-color:var(--yellow);}
+.hl-box.yellow strong{color:var(--yellow);}
+.hl-box.green{background:rgba(61,239,160,.05);border-color:rgba(61,239,160,.2);border-left-color:var(--green);}
+.hl-box.green strong{color:var(--green);}
+
+/* INTERACTIVE GRAPH */
+.ig-wrap{position:relative;background:var(--s2);border:1px solid var(--border);margin:14px 0;}
+.ig-ctrl{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.ig-btn{
+  padding:7px 16px;background:transparent;border:1px solid var(--border);
+  color:var(--text2);font-size:12px;cursor:pointer;transition:.2s;
+  font-family:'Noto Sans KR',sans-serif;
+}
+.ig-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.ig-btn.active{background:var(--cyan);border-color:var(--cyan);color:#0f1117;font-weight:700;}
+.ig-canvas{display:flex;justify-content:center;padding:20px;}
+.ig-info{padding:12px 16px;border-top:1px solid var(--border);font-size:13px;color:var(--text2);font-family:'JetBrains Mono',monospace;}
+
+/* QUIZ */
+.qcard{background:var(--s1);border:1px solid var(--border);padding:24px 26px;margin-bottom:12px;}
+.qlabel{font-size:10px;letter-spacing:.18em;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:10px;}
+.qtext{font-size:15px;font-weight:600;line-height:1.8;margin-bottom:18px;color:var(--text);}
+.qopts{display:grid;gap:8px;}
+.qopt{
+  padding:12px 16px;border:1px solid var(--border);background:var(--s2);
+  color:var(--text2);font-size:14px;cursor:pointer;text-align:left;
+  transition:.2s;font-family:'Noto Sans KR',sans-serif;
+}
+.qopt:hover:not(:disabled){border-color:var(--cyan);background:var(--s3);}
+.qopt.ok{border-color:var(--green)!important;background:rgba(61,239,160,.07)!important;color:var(--green)!important;font-weight:600;}
+.qopt.ng{border-color:var(--red)!important;background:rgba(245,96,96,.06)!important;color:var(--red)!important;}
+.qfb{margin-top:12px;padding:12px 16px;font-size:13px;line-height:1.8;display:none;}
+.qfb.show{display:block;}
+.qfb.ok{background:rgba(61,239,160,.06);border-left:3px solid var(--green);color:var(--green);}
+.qfb.ng{background:rgba(245,96,96,.05);border-left:3px solid var(--red);color:var(--red);}
+.qscore-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.qscore{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--yellow);font-weight:700;}
+.qdots{display:flex;gap:5px;}
+.qdot{width:10px;height:10px;background:var(--border);transition:.3s;}
+.qdot.ok{background:var(--green);}
+.qdot.ng{background:var(--red);}
+
+/* NAV */
+.nav-btns{display:flex;justify-content:space-between;gap:10px;margin-top:32px;padding-top:22px;border-top:1px solid var(--border);}
+.nbtn{padding:11px 22px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;transition:.2s;font-family:'Noto Sans KR',sans-serif;display:flex;align-items:center;gap:6px;}
+.nbtn:hover{border-color:var(--cyan);color:var(--cyan);}
+.nbtn:disabled{opacity:.2;cursor:default;}
+.nbtn.primary{background:var(--cyan);border-color:var(--cyan);color:#0f1117;font-weight:700;}
+.nbtn.primary:hover{background:#2dc4dd;}
+
+/* NODE STYLES in SVG */
+.node-circle{fill:var(--s3);stroke:var(--cyan);stroke-width:2;}
+.node-label{fill:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+.edge-line{stroke:var(--text3);stroke-width:2;}
+.edge-arrow{fill:var(--text3);}
+.edge-weight{fill:var(--yellow);font-family:'JetBrains Mono',monospace;font-size:12px;text-anchor:middle;}
+.tree-edge{stroke:var(--green);stroke-width:2;}
+.tree-node{fill:var(--s3);stroke:var(--green);stroke-width:2;}
+.tree-label{fill:var(--green);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+.root-node{fill:rgba(245,208,56,.15);stroke:var(--yellow);stroke-width:2.5;}
+.root-label{fill:var(--yellow);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+.leaf-node{fill:rgba(168,125,245,.1);stroke:var(--purple);stroke-width:2;}
+.leaf-label{fill:var(--purple);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;}
+.depth-line{stroke:var(--border);stroke-width:1;stroke-dasharray:4,4;}
+.depth-label{fill:var(--text3);font-family:'JetBrains Mono',monospace;font-size:11px;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">이산수학 · 그래프이론 기초</div>
+  <h1>그래프 & <span>트리</span><br>기본 개념 완전 정복</h1>
+  <p>정의 · 용어 · 종류 · 비교 · 시각화 · 퀴즈 — 핵심만 담았습니다</p>
+  <div class="hero-chips">
+    <div class="hchip">Graph = Vertex + Edge</div>
+    <div class="hchip">Tree ⊂ Graph</div>
+    <div class="hchip">간선 = n − 1</div>
+    <div class="hchip">No Cycle</div>
+  </div>
+</div>
+
+<div class="sticky">
+  <div class="pbar"><div class="pbar-fill" id="pbar"></div></div>
+  <div class="tabs">
+    <button class="tab active" onclick="sw(0,this)">📌 그래프 기초</button>
+    <button class="tab" onclick="sw(1,this)">🌲 트리 개념</button>
+    <button class="tab" onclick="sw(2,this)">🔍 시각화</button>
+    <button class="tab" onclick="sw(3,this)">⚖️ 비교 & 핵심</button>
+    <button class="tab" onclick="sw(4,this)">✏️ 퀴즈</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ══ VIEW 0: 그래프 기초 ══ -->
+<div class="view active" id="v0">
+
+  <div class="card">
+    <div class="card-label">정의 (Definition)</div>
+    <p>그래프는 <strong style="color:var(--text)">정점(Vertex)</strong>과 <strong style="color:var(--text)">간선(Edge)</strong>으로 이루어진 구조입니다.</p>
+    <div class="hl-box">
+      <strong>G = (V, E)</strong><br>
+      V = 정점들의 집합 &nbsp;·&nbsp; E = 간선들의 집합<br><br>
+      예) 사람 = 정점, 친구 관계 = 간선
+    </div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>기본 용어</span><div class="line"></div></div>
+  <div class="term-grid">
+    <div class="term-item"><div class="term-key" style="--c:var(--cyan)">정점 Vertex</div><div class="term-val">그래프의 점 하나 — A, B, C처럼 노드라고도 부름</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--green)">간선 Edge</div><div class="term-val">정점을 연결하는 선 — 두 정점 사이의 관계를 표현</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--yellow)">차수 Degree</div><div class="term-val">한 정점에 연결된 간선의 개수 — 모든 차수의 합 = 2 × 간선 수</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--orange)">경로 Path</div><div class="term-val">한 정점에서 다른 정점으로 가는 정점들의 순서</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--red)">사이클 Cycle</div><div class="term-val">시작점으로 다시 돌아오는 경로 — A→B→C→A</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--purple)">연결 그래프</div><div class="term-val">모든 정점 사이에 경로가 존재하는 그래프</div></div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>그래프 종류</span><div class="line"></div></div>
+  <div class="kind-row">
+    <div class="kind-card" style="--c:var(--cyan)">
+      <div class="kc-title">무방향 그래프</div>
+      <div class="kc-desc">A — B &nbsp; 양방향 이동 가능<br>간선에 방향이 없음</div>
+    </div>
+    <div class="kind-card" style="--c:var(--yellow)">
+      <div class="kc-title">방향 그래프</div>
+      <div class="kc-desc">A → B &nbsp; 한 방향만<br>간선에 화살표가 있음</div>
+    </div>
+    <div class="kind-card" style="--c:var(--green)">
+      <div class="kc-title">가중치 그래프</div>
+      <div class="kc-desc">간선에 숫자(거리, 비용)가 붙음<br>최단경로 문제에 사용</div>
+    </div>
+  </div>
+
+  <div class="hl-box yellow">
+    <strong>차수 공식 암기</strong><br>
+    모든 정점의 차수 합 = 간선 수 × 2<br>
+    홀수 차수 정점의 개수 = 항상 짝수
+  </div>
+
+  <div class="nav-btns">
+    <button class="nbtn" disabled>← 이전</button>
+    <button class="nbtn primary" onclick="sw(1,null)">트리 개념 →</button>
+  </div>
+</div>
+
+<!-- ══ VIEW 1: 트리 ══ -->
+<div class="view" id="v1">
+
+  <div class="card">
+    <div class="card-label">정의 (Definition)</div>
+    <p>트리는 <strong style="color:var(--text)">그래프의 특별한 형태</strong>로,<br>사이클이 없고 모든 정점이 연결된 그래프입니다.</p>
+    <div class="hl-box green">
+      <strong>트리 3대 조건</strong><br>
+      ① 사이클 없음 (No Cycle)<br>
+      ② 모든 정점 연결 (Connected)<br>
+      ③ 간선 수 = 정점 수 − 1
+    </div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>트리 용어</span><div class="line"></div></div>
+  <div class="term-grid">
+    <div class="term-item"><div class="term-key" style="--c:var(--yellow)">루트 Root</div><div class="term-val">가장 위에 있는 시작 노드 — 트리의 출발점</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--cyan)">부모 Parent</div><div class="term-val">어떤 노드 바로 위의 연결 노드</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--cyan)">자식 Child</div><div class="term-val">어떤 노드 바로 아래 연결된 노드들</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--purple)">리프 Leaf</div><div class="term-val">자식이 없는 노드 — 트리의 맨 끝 노드, 항상 ≥ 2개 존재</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--green)">깊이 Depth</div><div class="term-val">루트에서 해당 노드까지의 거리(간선 수)</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--green)">높이 Height</div><div class="term-val">트리의 최대 깊이</div></div>
+    <div class="term-item"><div class="term-key" style="--c:var(--orange)">서브트리</div><div class="term-val">트리에서 어떤 노드와 그 자손들로 이루어진 부분 트리</div></div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>트리 종류</span><div class="line"></div></div>
+  <div class="kind-row">
+    <div class="kind-card" style="--c:var(--cyan)">
+      <div class="kc-title">이진 트리</div>
+      <div class="kc-desc">자식 노드가 최대 2개<br>(왼쪽, 오른쪽)</div>
+    </div>
+    <div class="kind-card" style="--c:var(--green)">
+      <div class="kc-title">완전 이진 트리</div>
+      <div class="kc-desc">왼쪽부터 빠짐없이 채워진<br>이진 트리</div>
+    </div>
+    <div class="kind-card" style="--c:var(--yellow)">
+      <div class="kc-title">이진 탐색 트리 (BST)</div>
+      <div class="kc-desc">왼쪽 < 부모 < 오른쪽<br>탐색에 최적화된 트리</div>
+    </div>
+  </div>
+
+  <div class="hl-box">
+    <strong>직관적 비유</strong><br>
+    그래프 → 친구 관계 (자유로운 연결)<br>
+    트리 → 회사 조직도 / 가족 관계 (계층 구조)
+  </div>
+
+  <div class="nav-btns">
+    <button class="nbtn" onclick="sw(0,null)">← 그래프 기초</button>
+    <button class="nbtn primary" onclick="sw(2,null)">시각화 →</button>
+  </div>
+</div>
+
+<!-- ══ VIEW 2: 시각화 ══ -->
+<div class="view" id="v2">
+
+  <div class="sdiv"><div class="line"></div><span>그래프 종류 시각화</span><div class="line"></div></div>
+
+  <!-- 무방향 그래프 -->
+  <div class="card">
+    <div class="card-label">무방향 그래프 (Undirected Graph)</div>
+    <div class="svg-wrap">
+      <svg width="380" height="180" viewBox="0 0 380 180">
+        <line x1="80" y1="90" x2="160" y2="45" class="edge-line"/>
+        <line x1="80" y1="90" x2="160" y2="135" class="edge-line"/>
+        <line x1="160" y1="45" x2="280" y2="45" class="edge-line"/>
+        <line x1="160" y1="135" x2="280" y2="135" class="edge-line"/>
+        <line x1="280" y1="45" x2="300" y2="90" class="edge-line"/>
+        <line x1="280" y1="135" x2="300" y2="90" class="edge-line"/>
+        <line x1="160" y1="45" x2="160" y2="135" class="edge-line" stroke="rgba(56,217,245,.3)"/>
+        <circle cx="80" cy="90" r="22" class="node-circle"/>
+        <text x="80" y="90" class="node-label">A</text>
+        <circle cx="160" cy="45" r="22" class="node-circle"/>
+        <text x="160" y="45" class="node-label">B</text>
+        <circle cx="160" cy="135" r="22" class="node-circle"/>
+        <text x="160" y="135" class="node-label">C</text>
+        <circle cx="280" cy="45" r="22" class="node-circle"/>
+        <text x="280" y="45" class="node-label">D</text>
+        <circle cx="280" cy="135" r="22" class="node-circle"/>
+        <text x="280" y="135" class="node-label">E</text>
+        <circle cx="300" cy="90" r="22" class="node-circle" fill="rgba(245,96,96,.1)" stroke="var(--red)"/>
+        <text x="300" y="90" class="node-label" fill="var(--red)">F</text>
+        <text x="190" y="168" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">B-C-D-E-F 사이클 존재 (빨간 F)</text>
+      </svg>
+    </div>
+    <p style="font-size:13px">정점 6개, 간선 7개, 사이클 있음 — 일반 그래프</p>
+  </div>
+
+  <!-- 방향 그래프 -->
+  <div class="card">
+    <div class="card-label">방향 그래프 (Directed Graph)</div>
+    <div class="svg-wrap">
+      <svg width="380" height="120" viewBox="0 0 380 120">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L0,10 L10,5 Z" fill="var(--text3)"/>
+          </marker>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L0,10 L10,5 Z" fill="var(--yellow)"/>
+          </marker>
+        </defs>
+        <line x1="100" y1="60" x2="172" y2="60" stroke="var(--text3)" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="220" y1="60" x2="292" y2="60" stroke="var(--text3)" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="195" y1="38" x2="195" y2="15" stroke="var(--yellow)" stroke-width="2" marker-end="url(#arr2)"/>
+        <circle cx="80" cy="60" r="20" class="node-circle"/>
+        <text x="80" y="60" class="node-label">A</text>
+        <circle cx="195" cy="60" r="20" class="node-circle"/>
+        <text x="195" y="60" class="node-label">B</text>
+        <circle cx="305" cy="60" r="20" class="node-circle"/>
+        <text x="305" y="60" class="node-label">C</text>
+        <text x="195" y="10" fill="var(--yellow)" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">D</text>
+        <circle cx="195" cy="9" r="0"/>
+        <text x="135" y="50" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="11">A→B</text>
+        <text x="248" y="50" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="11">B→C</text>
+        <text x="200" y="30" fill="var(--yellow)" font-family="JetBrains Mono,monospace" font-size="11">B→D</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 가중치 그래프 -->
+  <div class="card">
+    <div class="card-label">가중치 그래프 (Weighted Graph)</div>
+    <div class="svg-wrap">
+      <svg width="380" height="150" viewBox="0 0 380 150">
+        <line x1="80" y1="75" x2="190" y2="35" stroke="var(--text3)" stroke-width="2"/>
+        <line x1="80" y1="75" x2="190" y2="115" stroke="var(--text3)" stroke-width="2"/>
+        <line x1="190" y1="35" x2="300" y2="75" stroke="var(--text3)" stroke-width="2"/>
+        <line x1="190" y1="115" x2="300" y2="75" stroke="var(--text3)" stroke-width="2"/>
+        <line x1="190" y1="35" x2="190" y2="115" stroke="var(--text3)" stroke-width="2" stroke-dasharray="4,3" opacity=".4"/>
+        <text x="130" y="48" class="edge-weight">5</text>
+        <text x="130" y="108" class="edge-weight">3</text>
+        <text x="248" y="48" class="edge-weight">7</text>
+        <text x="248" y="108" class="edge-weight">2</text>
+        <text x="196" y="82" class="edge-weight" fill="var(--text3)">4</text>
+        <circle cx="80" cy="75" r="22" class="node-circle"/>
+        <text x="80" y="75" class="node-label">S</text>
+        <circle cx="190" cy="35" r="22" class="node-circle"/>
+        <text x="190" y="35" class="node-label">A</text>
+        <circle cx="190" cy="115" r="22" class="node-circle"/>
+        <text x="190" y="115" class="node-label">B</text>
+        <circle cx="300" cy="75" r="22" class="node-circle" fill="rgba(61,239,160,.1)" stroke="var(--green)"/>
+        <text x="300" y="75" class="node-label" fill="var(--green)">T</text>
+        <text x="190" y="142" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">S→A→T = 12  /  S→B→T = 5 (최단)</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>트리 구조 시각화</span><div class="line"></div></div>
+
+  <!-- 트리 -->
+  <div class="card">
+    <div class="card-label">이진 트리 — 루트 / 리프 / 깊이</div>
+    <div class="svg-wrap">
+      <svg width="420" height="240" viewBox="0 0 420 240">
+        <!-- depth lines -->
+        <line x1="30" y1="40" x2="390" y2="40" class="depth-line"/>
+        <line x1="30" y1="110" x2="390" y2="110" class="depth-line"/>
+        <line x1="30" y1="180" x2="390" y2="180" class="depth-line"/>
+        <text x="18" y="44" class="depth-label">d=0</text>
+        <text x="18" y="114" class="depth-label">d=1</text>
+        <text x="18" y="184" class="depth-label">d=2</text>
+        <!-- edges -->
+        <line x1="210" y1="40" x2="130" y2="110" class="tree-edge"/>
+        <line x1="210" y1="40" x2="290" y2="110" class="tree-edge"/>
+        <line x1="130" y1="110" x2="80" y2="180" class="tree-edge"/>
+        <line x1="130" y1="110" x2="170" y2="180" class="tree-edge"/>
+        <line x1="290" y1="110" x2="250" y2="180" class="tree-edge"/>
+        <line x1="290" y1="110" x2="340" y2="180" class="tree-edge"/>
+        <!-- root -->
+        <circle cx="210" cy="40" r="22" class="root-node"/>
+        <text x="210" y="40" class="root-label">A</text>
+        <!-- internal -->
+        <circle cx="130" cy="110" r="22" class="tree-node"/>
+        <text x="130" y="110" class="tree-label">B</text>
+        <circle cx="290" cy="110" r="22" class="tree-node"/>
+        <text x="290" y="110" class="tree-label">C</text>
+        <!-- leaves -->
+        <circle cx="80" cy="180" r="22" class="leaf-node"/>
+        <text x="80" y="180" class="leaf-label">D</text>
+        <circle cx="170" cy="180" r="22" class="leaf-node"/>
+        <text x="170" y="180" class="leaf-label">E</text>
+        <circle cx="250" cy="180" r="22" class="leaf-node"/>
+        <text x="250" y="180" class="leaf-label">F</text>
+        <circle cx="340" cy="180" r="22" class="leaf-node"/>
+        <text x="340" y="180" class="leaf-label">G</text>
+        <!-- labels -->
+        <text x="210" y="225" fill="var(--yellow)" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">루트: A (노란색)   리프: D E F G (보라색)   높이: 2</text>
+        <text x="210" y="238" fill="var(--text3)" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">정점 7개, 간선 6개 = 7-1 ✓</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 인터랙티브 -->
+  <div class="ig-wrap">
+    <div class="ig-ctrl">
+      <span style="font-size:12px;color:var(--text2);margin-right:4px">간선 추가/제거 시뮬:</span>
+      <button class="ig-btn active" id="sim-tree" onclick="simMode('tree')">트리 상태</button>
+      <button class="ig-btn" id="sim-add" onclick="simMode('add')">간선 추가 →</button>
+      <button class="ig-btn" id="sim-del" onclick="simMode('del')">간선 제거 →</button>
+    </div>
+    <div class="ig-canvas">
+      <svg width="340" height="160" viewBox="0 0 340 160" id="simSvg"></svg>
+    </div>
+    <div class="ig-info" id="simInfo">현재: 트리 상태 — 사이클 없음, 연결됨, 간선 = 정점-1</div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nbtn" onclick="sw(1,null)">← 트리 개념</button>
+    <button class="nbtn primary" onclick="sw(3,null)">비교 & 핵심 →</button>
+  </div>
+</div>
+
+<!-- ══ VIEW 3: 비교 & 핵심 ══ -->
+<div class="view" id="v3">
+
+  <div class="sdiv"><div class="line"></div><span>그래프 vs 트리 비교</span><div class="line"></div></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="cmp-table">
+      <tr><th>구분</th><th>그래프</th><th>트리</th></tr>
+      <tr>
+        <td>사이클</td>
+        <td class="warn">있을 수 있음</td>
+        <td class="good">없음 (필수)</td>
+      </tr>
+      <tr>
+        <td>연결성</td>
+        <td class="warn">안 되어도 됨</td>
+        <td class="good">항상 연결</td>
+      </tr>
+      <tr>
+        <td>간선 수</td>
+        <td class="warn">제한 없음</td>
+        <td class="good">정점 수 − 1</td>
+      </tr>
+      <tr>
+        <td>구조</td>
+        <td>자유로운 관계</td>
+        <td class="good">계층 구조</td>
+      </tr>
+      <tr>
+        <td>경로</td>
+        <td>여러 개 가능</td>
+        <td class="good">두 정점 사이 1개</td>
+      </tr>
+      <tr>
+        <td>트리 포함 여부</td>
+        <td>트리를 포함</td>
+        <td class="good">그래프의 특수 형태</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>올림피아드 핵심 포인트</span><div class="line"></div></div>
+  <div class="key-list">
+    <div class="key-item"><span class="ki-n">KEY1</span>트리 = 그래프의 특수 형태 (사이클 없는 연결 그래프)</div>
+    <div class="key-item"><span class="ki-n">KEY2</span>트리 간선 수 = 정점 수 − 1 (암기 필수)</div>
+    <div class="key-item"><span class="ki-n">KEY3</span>트리에서 임의의 두 정점 사이의 경로는 항상 유일 (1개)</div>
+    <div class="key-item"><span class="ki-n">KEY4</span>간선 추가 → 사이클 발생 / 간선 제거 → 그래프 분리</div>
+    <div class="key-item"><span class="ki-n">KEY5</span>리프 노드는 항상 2개 이상 존재 (가장 긴 경로의 양 끝)</div>
+    <div class="key-item"><span class="ki-n">KEY6</span>차수 합 = 2 × 간선 수 (모든 그래프에서 성립)</div>
+  </div>
+
+  <div class="sdiv"><div class="line"></div><span>자주 나오는 유형</span><div class="line"></div></div>
+  <div class="kind-row">
+    <div class="kind-card" style="--c:var(--cyan)">
+      <div class="kc-title">트리 판별</div>
+      <div class="kc-desc">사이클 확인 + 연결성 확인으로 트리인지 판단</div>
+    </div>
+    <div class="kind-card" style="--c:var(--yellow)">
+      <div class="kc-title">사이클 찾기</div>
+      <div class="kc-desc">DFS 탐색 중 이미 방문한 정점을 다시 만나면 사이클</div>
+    </div>
+    <div class="kind-card" style="--c:var(--green)">
+      <div class="kc-title">DFS / BFS</div>
+      <div class="kc-desc">깊이 우선 탐색 / 너비 우선 탐색으로 그래프 순회</div>
+    </div>
+    <div class="kind-card" style="--c:var(--purple)">
+      <div class="kc-title">경로 개수</div>
+      <div class="kc-desc">인접행렬 Aⁿ의 성분 = 길이 n 경로 개수</div>
+    </div>
+  </div>
+
+  <div class="hl-box">
+    <strong>한 줄 핵심 정리</strong><br>
+    그래프 = 정점 + 간선 &nbsp;·&nbsp; 트리 = 사이클 없는 연결 그래프<br>
+    트리 간선 수 = 정점 − 1 &nbsp;·&nbsp; 트리는 계층형 구조
+  </div>
+
+  <div class="nav-btns">
+    <button class="nbtn" onclick="sw(2,null)">← 시각화</button>
+    <button class="nbtn primary" onclick="sw(4,null)">퀴즈 →</button>
+  </div>
+</div>
+
+<!-- ══ VIEW 4: QUIZ ══ -->
+<div class="view" id="v4">
+  <div class="qscore-row">
+    <div class="qscore" id="qsc">0 / 8</div>
+    <div class="qdots" id="qdots"></div>
+  </div>
+  <div id="quizBox"></div>
+  <div style="text-align:center;margin-top:18px">
+    <button class="nbtn primary" id="retryBtn" style="display:none;margin:0 auto" onclick="initQ()">다시 풀기 ↺</button>
+  </div>
+  <div class="nav-btns">
+    <button class="nbtn" onclick="sw(3,null)">← 비교 & 핵심</button>
+    <button class="nbtn primary" onclick="sw(0,null)">처음으로 ↺</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════
+// VIEW
+// ══════════════════════════════════════════
+const views=document.querySelectorAll('.view');
+const tabs=document.querySelectorAll('.tab');
+function sw(n,btn){
+  views.forEach(v=>v.classList.remove('active'));
+  tabs.forEach(t=>t.classList.remove('active'));
+  views[n].classList.add('active');
+  if(btn) btn.classList.add('active'); else tabs[n].classList.add('active');
+  document.getElementById('pbar').style.width=(n/4*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════
+// SIMULATOR
+// ══════════════════════════════════════════
+const simStates = {
+  tree: {
+    edges:[[80,80,200,40],[80,80,200,120],[200,40,320,80],[200,120,320,80]],
+    nodes:[[80,80,'A'],[200,40,'B'],[200,120,'C'],[320,80,'D']],
+    hasExtra:false, isBroken:false,
+    info:'✅ 트리 상태 — 사이클 없음, 연결됨, 간선 4개 = 정점 4 - 1'
+  },
+  add: {
+    edges:[[80,80,200,40],[80,80,200,120],[200,40,320,80],[200,120,320,80],[200,40,200,120]],
+    nodes:[[80,80,'A'],[200,40,'B'],[200,120,'C'],[320,80,'D']],
+    hasExtra:true, isBroken:false,
+    info:'❌ 간선 추가 — B-C 간선 추가 → B→A→C→B 사이클 발생! 더 이상 트리가 아님'
+  },
+  del: {
+    edges:[[80,80,200,40],[200,40,320,80],[200,120,320,80]],
+    nodes:[[80,80,'A'],[200,40,'B'],[200,120,'C'],[320,80,'D']],
+    hasExtra:false, isBroken:true,
+    info:'❌ 간선 제거 — A-C 간선 제거 → C가 분리됨! 연결 그래프가 아님'
+  }
+};
+
+function simMode(mode){
+  document.querySelectorAll('.ig-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sim-'+mode).classList.add('active');
+  drawSim(mode);
+}
+
+function drawSim(mode){
+  const s=simStates[mode];
+  const svg=document.getElementById('simSvg');
+  let html='';
+  // edges
+  s.edges.forEach((e,i)=>{
+    const isExtra = mode==='add' && i===4;
+    const color = isExtra ? 'var(--red)' : 'var(--text3)';
+    const dash = isExtra ? 'stroke-dasharray="5,3"' : '';
+    html+=`<line x1="${e[0]}" y1="${e[1]}" x2="${e[2]}" y2="${e[3]}" stroke="${color}" stroke-width="2" ${dash}/>`;
+  });
+  // nodes
+  s.nodes.forEach((n,i)=>{
+    const isBroken = mode==='del' && i===2;
+    const stroke = isBroken ? 'var(--red)' : (mode==='add'&&i===1||mode==='add'&&i===2 ? 'var(--red)' : 'var(--cyan)');
+    html+=`<circle cx="${n[0]}" cy="${n[1]}" r="22" fill="var(--s3)" stroke="${stroke}" stroke-width="2"/>`;
+    html+=`<text x="${n[0]}" y="${n[1]}" class="node-label" fill="${stroke}">${n[2]}</text>`;
+  });
+  svg.innerHTML=html;
+  document.getElementById('simInfo').textContent=s.info;
+}
+drawSim('tree');
+
+// ══════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════
+const qData=[
+  {
+    q:'트리에서 정점이 n개일 때 간선의 수는?',
+    opts:['n','n+1','n−1','2n'],
+    c:2,
+    fb:'트리의 간선 수 = n−1입니다. 리프를 반복 제거하면 유도됩니다.'
+  },
+  {
+    q:'트리에 반드시 존재하지 않는 것은?',
+    opts:['경로','리프 노드','사이클','루트 노드'],
+    c:2,
+    fb:'트리는 사이클이 없는 그래프입니다. 사이클이 없다는 것이 트리의 핵심 정의입니다.'
+  },
+  {
+    q:'정점 6개, 간선 5개인 연결 그래프는?',
+    opts:['일반 그래프','트리','완전 그래프','방향 그래프'],
+    c:1,
+    fb:'간선 = 정점-1 = 6-1 = 5이고 연결되어 있으므로 트리입니다.'
+  },
+  {
+    q:'이진 탐색 트리(BST)에서 성립하는 규칙은?',
+    opts:['왼쪽 > 부모 > 오른쪽','왼쪽 < 부모 < 오른쪽','부모 = 자식','모든 값이 같음'],
+    c:1,
+    fb:'BST: 왼쪽 서브트리 < 루트 < 오른쪽 서브트리. 이 성질로 O(log n) 탐색이 가능합니다.'
+  },
+  {
+    q:'트리에 간선을 하나 추가하면?',
+    opts:['트리가 유지됨','사이클이 생김','정점이 추가됨','리프가 늘어남'],
+    c:1,
+    fb:'트리에서 두 정점 사이 경로가 1개인데 간선 추가 시 2개가 되어 사이클이 형성됩니다.'
+  },
+  {
+    q:'모든 정점의 차수 합이 12이면 간선의 수는?',
+    opts:['12','24','6','8'],
+    c:2,
+    fb:'차수 합 = 2 × 간선 수. 따라서 간선 수 = 12 ÷ 2 = 6입니다.'
+  },
+  {
+    q:'리프(Leaf) 노드란?',
+    opts:['루트 노드','차수가 가장 큰 노드','자식이 없는 노드','가장 깊은 내부 노드'],
+    c:2,
+    fb:'리프 노드는 자식이 없는 노드입니다. 정점이 2개 이상인 트리에는 리프가 항상 2개 이상 존재합니다.'
+  },
+  {
+    q:'그래프와 트리의 차이로 옳지 않은 것은?',
+    opts:['트리는 사이클이 없다','트리는 간선 수가 n-1이다','그래프는 항상 연결되어야 한다','트리는 그래프의 특수 형태이다'],
+    c:2,
+    fb:'그래프는 연결되지 않아도 됩니다. 연결 그래프는 그래프의 특수한 경우이고, 트리는 항상 연결되어야 합니다.'
+  }
+];
+
+let qSt={ans:Array(qData.length).fill(null),score:0};
+
+function initQ(){
+  qSt={ans:Array(qData.length).fill(null),score:0};
+  document.getElementById('retryBtn').style.display='none';
+  renderQ();
+}
+
+function renderQ(){
+  updQsc();
+  const b=document.getElementById('quizBox'); b.innerHTML='';
+  qData.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='qcard';
+    const opts=q.opts.map((o,oi)=>`<button class="qopt" id="qo-${qi}-${oi}" onclick="ansQ(${qi},${oi})">${o}</button>`).join('');
+    d.innerHTML=`<div class="qlabel">Q${qi+1} / ${qData.length}</div><div class="qtext">${q.q}</div><div class="qopts">${opts}</div><div class="qfb" id="qfb-${qi}"></div>`;
+    b.appendChild(d);
+    if(qSt.ans[qi]!==null) applyQ(qi,qSt.ans[qi]);
+  });
+}
+
+function ansQ(qi,oi){
+  if(qSt.ans[qi]!==null) return;
+  const ok=oi===qData[qi].c;
+  qSt.ans[qi]=oi; if(ok) qSt.score++;
+  applyQ(qi,oi); updQsc();
+  if(qSt.ans.every(a=>a!==null)) document.getElementById('retryBtn').style.display='flex';
+}
+
+function applyQ(qi,oi){
+  const q=qData[qi];
+  for(let i=0;i<q.opts.length;i++){
+    const b=document.getElementById(`qo-${qi}-${i}`);
+    if(!b) continue; b.disabled=true;
+    if(i===q.c) b.classList.add('ok');
+    else if(i===oi&&oi!==q.c) b.classList.add('ng');
+  }
+  const fb=document.getElementById('qfb-'+qi);
+  const ok=oi===q.c;
+  fb.textContent=(ok?'✅ 정답! ':'❌ 오답. ')+q.fb;
+  fb.className='qfb show '+(ok?'ok':'ng');
+}
+
+function updQsc(){
+  const done=qSt.ans.filter(a=>a!==null).length;
+  document.getElementById('qsc').textContent=qSt.score+' / '+qData.length;
+  document.getElementById('qdots').innerHTML=qData.map((_,i)=>{
+    const a=qSt.ans[i]; let c='qdot';
+    if(a!==null) c+=a===qData[i].c?' ok':' ng';
+    return `<div class="${c}"></div>`;
+  }).join('');
+}
+
+initQ();
+</script>
+</body>
+</html>
